@@ -290,8 +290,8 @@
       html +=
         '<li class="picker__item' + (id === activeId ? ' is-active' : '') + '" data-jump="' +
         WordCard.escapeHtml(id) + '" data-search="' + WordCard.escapeHtml(search) + '">' +
-        '<span class="picker__word" lang="ja">' + WordCard.escapeHtml(w.word) + '</span>' +
-        '<span class="picker__meaning">' + WordCard.escapeHtml(w.meaning) + '</span>' +
+        '<span class="picker__word" lang="ja" title="' + WordCard.escapeHtml(w.word) + '">' + WordCard.escapeHtml(w.word) + '</span>' +
+        '<span class="picker__meaning" title="' + WordCard.escapeHtml(w.meaning) + '">' + WordCard.escapeHtml(w.meaning) + '</span>' +
         tag +
         '</li>';
     });

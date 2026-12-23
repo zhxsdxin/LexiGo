@@ -523,8 +523,7 @@
   z-index: 20;
   display: flex;
   flex-direction: column;
-  min-width: 232px;
-  max-width: min(360px, 80vw);
+  width: min(360px, calc(100vw - 32px));
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--r-md);
@@ -583,12 +582,14 @@
   overflow-y: auto;
 }
 
-/* 单词、释义、标签三列对齐，中文释义左边缘保持一致 */
+/* 单词、释义、标签三列对齐，中文释义左边缘保持一致。
+ * 单词列不写死宽度：按 1 : 1.25 与释义列分配剩余空间，
+ * 长词目也能多显示几个字，两列都自带省略号，不会互相盖住。 */
 .picker__item {
   display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) auto;
   align-items: baseline;
-  gap: 14px;
+  gap: 12px;
   min-height: 40px;
   padding: 8px 10px;
   border-radius: var(--r-sm);
@@ -608,6 +609,9 @@
   font-family: var(--font-jp);
   font-size: 15px;
   color: var(--ink);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -615,6 +619,7 @@
   font-size: 12.5px;
   color: var(--ink-soft);
   text-align: left;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -640,6 +645,19 @@
   text-align: center;
   font-size: 12.5px;
   color: var(--ink-faint);
+}
+
+/* 窄屏：学习页计数器位于底部偏右，弹层按绝对定位向右展开会顶出屏幕。
+ * 改为贴近视口两侧的浮层（底边仍落在按钮上方 6px），
+ * 宽度用满可用空间，长单词与释义都能完整显示。 */
+@media (max-width: 620px) {
+  .picker__pop {
+    position: fixed;
+    left: max(16px, env(safe-area-inset-left));
+    right: max(16px, env(safe-area-inset-right));
+    bottom: calc(66px + env(safe-area-inset-bottom));
+    width: auto;
+  }
 }
 
 /* ---------- 状态提示 ---------- */
