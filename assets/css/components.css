@@ -167,7 +167,9 @@
   }
 }
 
-/* 主单词：页面视觉中心 */
+/* 主单词：页面视觉中心。
+ * 默认单行，card.js 按实际渲染宽度等比缩小字号，避免长词组（如「百害あって一利なし」）
+ * 撑出卡面被裁掉；缩到下限仍放不下时由 .is-wrapping 允许折行兜底。 */
 .card__word {
   font-family: var(--font-jp);
   font-size: clamp(48px, 15vw, 76px);
@@ -177,6 +179,12 @@
   color: var(--ink);
   margin: 0;
   word-break: keep-all;
+  white-space: nowrap;
+}
+
+.card__word.is-wrapping {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* 音调番号：低饱和处理，不与单词争夺注意力 */
@@ -208,6 +216,12 @@
   color: var(--ink-soft);
   letter-spacing: 0.06em;
   margin: 0;
+  white-space: nowrap;
+}
+
+.card__kana.is-wrapping {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .card__divider {

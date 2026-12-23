@@ -320,6 +320,51 @@
   }
 
   /**
+   * 长文本自适应字号。
+   * 词目过长时会撑出卡面被 overflow:hidden 裁掉（如「百害あって一利なし」），
+   * 这里按实际渲染宽度等比缩小到可用宽度内，但不低于 minSize 以保证可读；
+   * 缩到下限仍放不下时启用折行兜底。
+   */
+  function fitText(el, avail, minSize) {
+    if (!el || !el.textContent || avail <= 0) return;
+    el.style.fontSize = '';
+    el.classList.remove('is-wrapping');
+    var base = parseFloat(global.getComputedStyle(el).fontSize);
+    if (!base) return;
+
+    var range = global.document.createRange();
+    range.selectNodeContents(el);
+    var needed = range.getBoundingClientRect().width;
+    if (needed <= avail) return;
+
+    var size = Math.max(minSize, Math.floor(base * avail / needed * 100) / 100);
+    el.style.fontSize = size + 'px';
+
+    range.selectNodeContents(el);
+    if (range.getBoundingClientRect().width > avail) {
+      el.classList.add('is-wrapping');
+    }
+  }
+
+  /** 按卡面当前可用宽度重算正面词目与背面读音的字号 */
+  function fitCardText(refs) {
+    var face = refs.word.closest('.card__face');
+    if (!face) return;
+    var cs = global.getComputedStyle(face);
+    var avail = face.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    if (avail <= 0) return;
+
+    fitText(refs.word, avail, 26);
+
+    // 背面读音与音调并排，可用宽度要扣掉音调与间距
+    var pitchW = 0;
+    if (refs.pitchBack && !refs.pitchBack.hidden) {
+      pitchW = refs.pitchBack.getBoundingClientRect().width + 8;
+    }
+    fitText(refs.kana, avail - pitchW, 15);
+  }
+
+  /**
    * 把词条内容写进已建好的骨架
    */
   function fillContent(refs, word, bank) {
@@ -411,6 +456,8 @@
       refs.bgFront.style.backgroundImage = '';
       refs.bgBack.style.backgroundImage = '';
     }
+
+    fitCardText(refs);
   }
 
   /**
@@ -530,6 +577,18 @@
         e.stopPropagation();
         if (refs.copyTextBack) copyText(refs.copyTextBack, refs.copyBack);
       };
+    }
+
+    // 视口尺寸变化（旋屏 / 拖窗口）后重算自适应字号
+    if (!global.__lexigoFitBound) {
+      global.__lexigoFitBound = true;
+      global.addEventListener('resize', function () {
+        var cards = global.document.querySelectorAll('.card');
+        for (var j = 0; j < cards.length; j++) {
+          var r = cards[j].__lexigoCard;
+          if (r) fitCardText(r);
+        }
+      });
     }
   }
 
