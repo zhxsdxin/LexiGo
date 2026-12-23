@@ -139,7 +139,9 @@ for (const [bank, w] of withEx) {
   const from = map[idx];
   const to = idx + stem.length < map.length ? map[idx + stem.length] : read.length;
   const got = read.slice(from, to);
-  if (!w.kana.startsWith(got)) {
+  // 复合词连浊：词目单读「ふそく」，在「人手不足」中读「ぶそく」
+  const COMPOUND_OK = { 'N2 n2ch404': 'ぶそく' };
+  if (!w.kana.startsWith(got) && COMPOUND_OK[`${bank} ${w.id}`] !== got) {
     errors.push(`${bank} ${w.id} ${w.word}(${w.kana}) 例句注成「${got}」\n      ${w.example.ruby}`);
   }
 }
