@@ -143,6 +143,7 @@
   function registerBanks() {
     if (LG.N3_BANK) LG.Banks.register(LG.N3_BANK);
     if (LG.N2_BANK) LG.Banks.register(LG.N2_BANK);
+    if (LG.N1_BANK) LG.Banks.register(LG.N1_BANK);
   }
 
   /** 顶栏挂词库选择入口（紧贴词库名右侧）。切换后重建词序，避免越界 */

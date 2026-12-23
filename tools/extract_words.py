@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-从 N3 词汇 PDF 词单中提取单词数据。
+从词汇 PDF 词单中提取单词数据（N3 / N2 / N1 共用）。
 
 PDF 是纯图片扫描件（无文字层），流程：
   1. PyMuPDF 渲染每页为 PNG
