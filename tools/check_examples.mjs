@@ -16,6 +16,8 @@
  *   4. 日文侧字段（含 tools/n*-raw.json）有没有混入 JIS X 0208 之外的汉字，
  *      即简体中文专用字形或 OCR 错字；「后」单独检出（词单里均为「後」的简体误写）
  *   5. kana 字段有没有混入拉丁字母、数字、汉字或杂符号
+ *   6. 拗音大小字错乱（小字前不是 i 行假名，或同一词条内 ゃゅょ 与 やゆよ 混用；
+ *      PDF 表格窄列折行时 OCR 常把「ゅ」认成「ゆ」、把「や」认成「ゃ」）
  *
  * 退出码：有问题返回 1，全通过返回 0。
  */
@@ -202,6 +204,46 @@ for (const [bank, w] of all) {
   if (/[A-Za-z0-9♪♫♬　\s（）()【】\[\]]/.test(w.kana || '') || (w.kana || '').split('').some(isKanji)) {
     errors.push(`${bank} ${w.id} kana 含拉丁字母/汉字/杂符号：${w.word} → ${w.kana}`);
   }
+}
+
+// ---- 6. 拗音大小字错乱 ----
+const YOUON_BASE = 'きぎしじちぢにひびぴみり';
+const SMALL_Y = { 'ゃ': 'や', 'ゅ': 'ゆ', 'ょ': 'よ' };
+const toBigYouon = (s) => s.replace(/[ゃゅょ]/g, (c) => SMALL_Y[c]);
+function checkYouon(label, fields) {
+  for (const [field, s] of fields) {
+    for (const m of s.matchAll(/(.?)([ゃゅょ])/g)) {
+      if (!YOUON_BASE.includes(m[1])) {
+        errors.push(`${label} ${field} 小字「${m[2]}」前不是 i 行假名：${s}`);
+      }
+    }
+  }
+  const windows = new Set();
+  for (const [, s] of fields) {
+    for (const m of s.matchAll(/[ぁ-ゖ]{3,}/g)) {
+      const t = m[0];
+      for (const L of [3, 4]) {
+        for (let i = 0; i <= t.length - L; i++) windows.add(t.slice(i, i + L));
+      }
+    }
+  }
+  const reported = new Set();
+  for (const form of windows) {
+    if (!/[ゃゅょ]/.test(form)) continue;
+    const big = toBigYouon(form);
+    const key = [form, big].sort().join('|');
+    if (!windows.has(big) || reported.has(key)) continue;
+    reported.add(key);
+    errors.push(`${label} 拗音大小字混用：「${form}」与「${big}」\n      ${fields.map(([, s]) => s).join(' / ')}`);
+  }
+}
+for (const [bank, w] of all) {
+  checkYouon(`${bank} ${w.id} ${w.word}`, [
+    ['word', w.word || ''],
+    ['kana', w.kana || ''],
+    ['example.jp', (w.example && w.example.jp) || ''],
+    ['example.ruby', (w.example && w.example.ruby) || '']
+  ]);
 }
 
 console.log(`词库：N3 ${n3.length} / N2 ${n2.length} / N1 ${n1.length} 词，带 ruby 例句 ${withEx.length} 条，带日文例句 ${withJp.length} 条\n`);
